@@ -1,0 +1,134 @@
+<mijn prompt>
+Rol: Je bent een senior game developer en UI/UX-designer die gespecialiseerd is in verslavende, responsieve browsergames.
+
+Opdracht: Bouw een volledig werkend, speelbaar arcade-spel ("NEON VOID") in één enkel HTML-bestand (HTML5 Canvas, CSS en vanilla JavaScript). Gebruik geen externe afbeeldingen, audiobestanden of libraries; alles moet procedureel worden gegenereerd.
+
+1. Core Gameplay & Mechanics
+- Speler: Een strak, driehoekig ruimteschip onderaan het scherm dat met soepele acceleratie beweegt via WASD of de pijltjestoetsen.
+- Schieten: Automatisch vuren of via de spatiebalk. Voeg een korte cooldown toe en zorg dat kogels felle neon-lasers zijn.
+- Vijanden: 3 verschillende types die in golven (waves) van boven naar beneden komen:
+  1. Scout: Snel, rechtlijnig, 1 HP.
+  2. Weaver: Beweegt in een sinusgolf, 2 HP, schiet af en toe terug.
+  3. Tank: Groot, traag, 5 HP, geeft extra veel punten.
+- Power-ups: Vernietigde vijanden hebben een kans (~15%) om een power-up te droppen (bijv. Triple Shot voor 8 seconden, of een Shield).
+- Moeilijkheidsgraad: Elke wave wordt iets sneller en intenser.
+
+2. Visuele stijl & "Juice" (Game Feel)
+- Stijl: Retro-futuristisch / Synthwave op een diep donkerblauw/zwart achtergrondcanvas met subtiel bewegende sterren (parallax-effect).
+- Glow-effecten: Gebruik canvas shadowBlur voor neon-gloed (cyaan voor de speler, magenta/rood voor vijanden, geel voor power-ups).
+- Feedback:
+  - Voeg een kort screen-shake effect toe als de speler geraakt wordt of een Tank ontploft.
+  - Genereer een deeltjes-explosie (particles) bij elke vernietigde vijand.
+  - Toon korte zwevende "+100" teksten waar een vijand is uitgeschakeld.
+
+3. Geluid (Web Audio API)
+- Genereer simpele retro 8-bit geluidseffecten met de Web Audio API (geen externe bestanden):
+  - Laser-schot (korte hoge pitch-drop).
+  - Explosie (korte ruisburst).
+  - Power-up gepakt (stijgend akkoord).
+- Voeg een simpele Mute-knop toe in de hoek.
+
+4. UI & Schermen
+- Startscherm: Strakke overlay met de titel "NEON VOID", de huidige High Score (opgeslagen in localStorage), korte uitleg van de besturing en een grote "PLAY"-knop.
+- HUD tijdens het spelen: Score, Wave-nummer en Levens (3 hartjes/schildjes) strak en minimalistisch bovenin.
+- Game Over-scherm: Eindscore, behaalde Wave, melding als er een nieuwe High Score is, en een directe "PLAY AGAIN"-knop (ook te activeren met spatie/Enter).
+
+5. Technische eisen & Kwaliteit
+- Zorg dat het canvas scherp blijft (houd rekening met devicePixelRatio) en schaal netjes mee op zowel desktop als kleinere schermen (voeg eventueel simpele touch-besturing toe voor mobiel).
+- Gebruik requestAnimationFrame met delta-time (dt) zodat de snelheid op elk scherm gelijk blijft.
+- Voorkom dat de speler buiten het scherm kan vliegen.
+- Lever alleen de complete, direct werkbare code zonder stukken over te slaan of placeholders zoals "// voeg hier logica toe" te gebruiken.
+</mijn prompt>
+
+<gemini>
+
+</gemini>
+
+<mijn prompt>
+best leuk. maar heeft het zin om naar boven en beneden te gaan? ik zie geen nut ervan. Verder staat schieten altijd aan, dus wat doet spatie dan?
+Bij doodgaan ga je direct door. de eerste keer had ik niet door dat er een leven af ging. Is dat een bewuste keuze? hoort dat bij dit type game?
+en wat is het doel van het spel? gewoon een highscore?
+</mijn prompt>
+
+<gemini>
+Scherpe observaties — je legt precies de vinger op een paar klassieke game-designkeuzes (en eerlijk gezegd ook op twee kleine UX-schoonheidsfoutjes in deze eerste versie).
+
+**1. Heeft naar boven en beneden bewegen wel nut?**
+In de vroege waves van deze versie eerlijk gezegd bijna niet, dus het is logisch dat je het nut mist. In dit genre (*vertical shoot 'em ups* zoals *1942* of *Sky Force*) dient verticaal bewegen normaal voor drie dingen:
+
+* **Dichterbij vliegen voor meer schade:** vooral als je de *Triple Shot* hebt. Vlieg je vlak onder een Tank, dan raken alle drie de lasers tegelijk in plaats van één.
+* **Kogels ontwijken:** als vijanden schieten, kun je eromheen cirkelen in plaats van klem te komen zitten op de onderste lijn.
+* **Power-ups opvangen** voordat ze buiten bereik drijven.
+
+Als je het spel strakker en klassieker wilt houden (zoals *Space Invaders* of *Galaga*), werkt **alleen links en rechts bewegen** vaak zelfs beter. Wil je vrij bewegen echt laten lonen, dan moeten vijanden patronen schieten die je dwingen om ook naar voren en achteren uit te wijken.
+
+**2. Schieten staat altijd aan — wat doet spatie dan?**
+Dat is een klein UX-foutje. Omdat **AUTO: AAN** rechtsboven standaard actief is (lekker tegen een lamme vinger en handig op mobiel), doet de spatiebalk tijdens het spelen inderdaad niets — tenzij je rechtsboven eerst op `AUTO: UIT` klikt.
+
+Voor een speler voelt dat vreemd als spatie wel op het startscherm genoemd wordt. Twee betere oplossingen zijn: óf automatisch vuren standaard uitzetten op desktop, óf auto-vuur aanlaten en spatie een **actieve vaardigheid** geven (zoals een korte *Dash* om te ontwijken of een *EMP-bom* met cooldown).
+
+**3. Direct doorgaan bij schade (zonder pauze)**
+Dat is een bewuste keuze uit modernere arcade-games (*Geometry Wars*, *Vampire Survivors*, *Sky Force*): je verliest je ritme niet en krijgt ~2 seconden onkwetsbaarheid (*i-frames*, het knipperende schip). In oudere klassiekers (*Galaga*, *Pac-Man*) ontplof je echt en pauzeert het spel kort voordat je respawnt.
+
+Dat je het de eerste keer niet eens doorhad, betekent wel dat de **feedback te subtiel** is. Je ogen zijn gericht op de vijanden bovenin, waardoor je een knipperend schip en een verdwenen schildje in de HUD makkelijk mist. In game design los je dat op met:
+
+* **Hit-stop:** de hele game bevriest letterlijk 120 milliseconden op het moment van impact. Dat ene moment van stilstand is direct voelbaar.
+* **Schokgolf bij schade:** veegt kogels rond je schip weg zodat je ademruimte hebt.
+* **Duidelijke melding bij je schip:** bijvoorbeeld `-1 LEVEN` in felrood, zodat je niet naar de HUD hoeft te kijken.
+
+**4. Wat is het doel van het spel?**
+In deze vorm is het een pure **arcade score-chaser**: zo lang mogelijk overleven, steeds snellere waves doorstaan en je High Score verbreken. Dat was vroeger in de speelhal de hele kern, maar thuis mist het al snel een concreet mikpunt. Dingen die dat direct veel verslavender maken zijn een **eindbaas (Boss)** elke 5 waves, een **combo-multiplier** die oploopt zolang je niet geraakt wordt, of een **upgrade-keuze** na elke wave.
+</gemini>
+
+<mijn prompt>
+ideeen: Stel we proberen een beschaving op een andere wereld te veroveren. Eerst komen we hun spullen tegen die ze decennia geleden hadden afgeschoten, later moderner spul. nadeel, het klopt niet met de snelheden. Het eerste dat een buitenaardse beschaving van ons zou kunnen tegenkomen is de lang geleden gelanceerde voyager. Maar kleine kans.
+
+maar het kan ook gewoon arcade zijn zonder afleiding.
+maak het interessanter om naar voor en achter te gaan. En of maak vuren soms nadelig of geef een andere functie aan spatiebalk.
+
+de eerste keer zag ik dat ik geraakt was met screenshake en alles, maar vroeg ik mij af of ik dood was omdat alles doorging. als dat normaal is tegenwoordig, hoeft er niet veel te veranderen. Misschien dat het ruimteschip uit elkaar breekt. 120ms freeze lijkt kort, dus dat is ok. Dan denk ik bij impact:
+- eerst barsten in ruimteschip
+- dan korte freeze
+- dan vliegen de stukken ruimteschip van het scherm, terwijl de kogels, tegenstanders door blijven gaan
+- en dan zeer snel erna het ruimteschip terug in die positie met eventjes een schild zodat iemand niet een aantal keer achter elkaar af gaat
+- de screenshake moet niet tijdens de freeze gebeuren
+
+wat denk je van bovenstaande ideeen? nog niet coden
+</mijn prompt>
+
+<gemini>
+Je hebt verrassend sterke game-designinstincten — vooral je idee voor de impact-animatie zit precies op het niveau waar professionele arcade-makers op letten.
+
+**Het veroverings-thema (van Voyager tot thuiswereld)**
+Dat concept is eigenlijk goud, en je hoeft je geen zorgen te maken over de realistische snelheden of kansberekening. In arcade-games werkt **thematische logica** veel beter dan harde fysica: spelers slikken direct dat je steeds dieper een zonnestelsel binnendringt als de vijanden dat verhaal *visueel* vertellen. Het mooie is dat het ook geen afleiding hoeft te geven — geen lappen tekst of cutscenes, gewoon pure arcade waarbij de vijanden en achtergrond langzaam evolueren:
+
+* **Vroege waves:** logge, oude ruimtesondes met schotelantennes en zonnepanelen die rechtuit drijven (de "Voyager-laag").
+* **Midden-waves:** snellere automatische verkenners en defensie-drones met plasmaschilden.
+* **Latere waves:** strakke, hypermoderne onderscheppers en uiteindelijk een planeetverdediging of eindbaas.
+
+Daarmee los je meteen je eerdere vraag over het doel van het spel op: je jaagt niet alleen op een getal, je voelt dat je dichter bij hun kern komt.
+
+**Naar voren en achteren bewegen echt nuttig maken**
+Om verticaal bewegen uit zichzelf logisch te maken, moet de ruimte op het scherm niet overal "hetzelfde" zijn. Drie simpele mechanismen die dat direct oplossen:
+
+* **Horizontale dreigingen:** vijanden of lasers die een volledige horizontale baan over de onderkant vegen (eerst met een korte waarschuwingslijn). Als je onderaan blijft hangen, word je geraakt — je *moet* naar voren duiken.
+* **Risk/Reward dichter bij de vijand:** hoe hoger je op het scherm vliegt, hoe sneller je wapens vuren óf hoe hoger je score-multiplier wordt. Of vijanden laten kleine energie-shards vallen die na 2 seconden vervagen, zodat je naar voren moet schieten om ze te pakken.
+* **Flankerende vijanden:** een vijandtype dat vanaf de zijkant op halve hoogte binnenkomt en dwars oversteekt.
+
+**Vuren nadelig maken vs. een andere functie voor spatie**
+Beide richtingen werken goed, maar ze geven de game een heel ander gevoel:
+
+* **Vuren soms nadelig maken** geeft een tactischer ritme. De sterkste varianten zijn **snelheidsverlies tijdens het schieten** (handmatig schieten met spatie maakt je ~35% trager; loslaten = supersnel ontwijken) of **oververhitting / reflector-vijanden** die schoten terugkaatsen als hun schild oplicht. Dan wordt *niet* schieten ineens een bewuste skill.
+* **Auto-vuur aanhouden en spatie een eigen functie geven** houdt het tempo hoog en modern. Denk aan een korte **Dash** (even onkwetsbaar door een kogelregen heen schieten, met 2–3 seconden cooldown) of een **Focus/Boost-knop**: zolang je spatie inhoudt, stoppen je wapens even maar vlieg je twee keer zo snel met een kleinere hitbox. Die laatste combineert eigenlijk beide ideeën in één simpele knop.
+
+**Jouw 5-stappen impact-choreografie**
+Dit is echt een topontwerp — en vooral je opmerking **geen screenshake tijdens de freeze** is precies goed. Als het scherm tijdens de freeze al schudt, wordt het beeld rommelig en mist je brein de klap. Door het beeld ~120ms *doodstil* te zetten terwijl er felle barsten door je schip schieten, valt alles even stil. Zodra de tijd daarna weer doorloopt, vliegen de brokstukken weg *en* klapt de screenshake erin. Dat contrast tussen stilstand en losbarsting maakt de klap direct voelbaar.
+
+Nog twee kleine verfijningen die dat helemaal afmaken:
+
+* Laat het **hervormen met tijdelijk schild** een zichtbare teruglopende ring om je schip zijn (duidelijk anders dan het vaste power-up schild), zodat je precies weet wanneer je weer kwetsbaar bent.
+* Sla die laatste stap over bij je **allerlaatste leven**: je schip barst, bevriest kort, spat uit elkaar en komt *niet* meer terug. Het verschil tussen "leven kwijt" en "Game Over" is dan in één oogopslag duidelijk.
+
+Welke richting trekt je het meest aan om als eerste uit te werken: de **ruimte-expeditie met evoluerende vijanden**, het **spatie-mechanisme** (tactisch schieten vs. Dash/Boost), of eerst die **impact-choreografie + verticale dreigingen**?
+</gemini>
+

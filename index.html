@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEON VOID // Conquest</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="game-shell" id="gameShell">
+    <canvas id="gameCanvas"></canvas>
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <!-- Top-Right Persistent Controls -->
+    <div class="corner-tools">
+      <button class="icon-btn" id="hitboxBtn" aria-label="Hitboxes tonen of verbergen" title="Hitboxes tonen/verbergen (H)">
+        <span>HBX</span>
+      </button>
+      <button class="icon-btn" id="musicBtn" aria-label="Muziek aan/uit" title="Muziek aan/uit (N)">
+        <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+        <span id="musicLabel">BGM</span>
+      </button>
+      <button class="icon-btn" id="muteBtn" aria-label="Geluid dempen" title="Alle audio dempen (M)">
+        <svg id="soundOnIcon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        <svg id="soundOffIcon" viewBox="0 0 24 24" style="display:none;"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+      </button>
+    </div>
+
+    <!-- Minimalist Gameplay HUD -->
+    <div class="hud hidden" id="hud">
+      <div class="hud-group">
+        <div class="hud-pill hud-score">
+          <span class="hud-label">Score</span>
+          <div class="hud-score-row">
+            <span class="hud-value" id="scoreVal">0</span>
+            <span class="combo-badge hidden" id="comboBadge">x1.0</span>
+          </div>
+          <div class="combo-bar"><div class="combo-fill" id="comboFill"></div></div>
+        </div>
+        <div class="hud-pill hud-sector">
+          <span class="hud-label" id="sectorLabel">Sector 1</span>
+          <span class="hud-value" id="waveVal">1 / 7</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Hull</span>
+          <div class="lives-box" id="livesBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boss Health Bar -->
+    <div class="boss-hud hidden" id="bossHud">
+      <div class="boss-hud-header">
+        <span class="boss-name" id="bossName">AETHERION CORE</span>
+        <span class="boss-phase" id="bossPhase">FASE I</span>
+      </div>
+      <div class="boss-bar-track">
+        <div class="boss-bar-fill" id="bossBarFill"></div>
+        <span class="boss-phase-tick" style="left: 33.33%"></span>
+        <span class="boss-phase-tick" style="left: 66.66%"></span>
+      </div>
+    </div>
+
+    <!-- Active Power-up & Mode Chips -->
+    <div class="status-bar" id="statusBar">
+      <div class="status-chip boost-chip" id="boostChip">
+        <span>VUURMODUS</span>
+        <span class="chip-sub">LANGZAMER • LOSLATEN = SNEL ONTWIJKEN</span>
+      </div>
+      <div class="status-chip triple-chip" id="tripleChip">
+        <span>3X LASER</span>
+        <div class="status-meter"><div class="status-fill" id="tripleFill"></div></div>
+      </div>
+      <div class="status-chip pierce-chip" id="pierceChip">
+        <span>OVERCHARGE</span>
+        <div class="status-meter"><div class="status-fill" id="pierceFill"></div></div>
+      </div>
+      <div class="status-chip shield-chip" id="shieldChip">
+        <span>SHIELD ACTIEF</span>
+      </div>
+    </div>
+
+    <!-- Mobile Touch Fire Button (shown on touch devices during gameplay) -->
+    <button class="touch-boost-btn hidden" id="touchBoostBtn" aria-label="Vuren">VUUR</button>
+
+    <!-- Start Screen Overlay -->
+    <div class="overlay" id="startOverlay">
+      <div class="card">
+        <div class="eyebrow">SECTOR EXPEDITION // 4 SECTORS</div>
+        <h1 class="title">NEON VOID</h1>
+        <div class="subtitle">Van verre sondes tot de thuiswereld</div>
+
+        <div class="highscore-box">
+          <span class="label">High Score</span>
+          <span class="value" id="startHighScore">0</span>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-item">
+            <strong>Bewegen &amp; Pickups</strong>
+            <span class="kbd">WASD</span> of <span class="kbd">Pijltjes</span><br />
+            Pak <b style="color:#00ff9d">groene sterren</b> voor combo • ontwijk <b style="color:#ff2a55">rode pijlen</b>
+          </div>
+          <div class="control-item">
+            <strong>Vuren vs. Ontwijken</strong>
+            Houd <span class="kbd">Spatie</span> in om te <b>vuren</b> (langzamer)<br />
+            Loslaten = <b>snel ontwijken</b>, kleine hitbox &amp; magneet
+          </div>
+        </div>
+
+        <div class="sector-strip">
+          <span class="sec-dot s1"><i></i>1. Outer Drift</span>
+          <span class="sec-dot s2"><i></i>2. Perimeter</span>
+          <span class="sec-dot s3"><i></i>3. Armada</span>
+          <span class="sec-dot s4"><i></i>4. Homeworld</span>
+        </div>
+
+        <div class="btn-stack">
+          <button class="play-btn endless-btn hidden" id="continueStartBtn">DOORGAAN (WAVE 1)</button>
+          <button class="play-btn" id="playBtn">START EXPEDITIE</button>
+        </div>
+        <div class="hint"><span class="kbd">Enter</span> starten • <span class="kbd">P</span> pauze • <span class="kbd">H</span> hitboxes • <span class="kbd">M</span> mute • <span class="kbd">N</span> muziek</div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="overlay hidden" id="gameOverOverlay">
+      <div class="card">
+        <h2 class="gameover-title">MISSIE MISLUKT</h2>
+        <div class="new-record" id="newRecordBadge">NIEUWE HIGH SCORE!</div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="label">Eindscore</div>
+            <div class="val" id="finalScore">0</div>
+          </div>
+          <div class="stat-card wave-stat">
+            <div class="label">Bereikte Sector</div>
+            <div class="val" id="finalSector">S1 • W1</div>
+          </div>
+          <div class="stat-card combo-stat">
+            <div class="label">Max Combo</div>
+            <div class="val" id="finalCombo">x1.0</div>
+          </div>
+          <div class="stat-card hs-stat">
+            <div class="label">High Score</div>
+            <div class="val" id="overHighScore">0</div>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button class="play-btn endless-btn hidden" id="continueOverBtn">DOORGAAN VANAF WAVE 1</button>
+          <button class="play-btn play-again-btn" id="playAgainBtn">OPNIEUW VANAF WAVE 1</button>
+        </div>
+        <div class="hint">Druk op Enter om door te gaan waar je gebleven was</div>
+      </div>
+    </div>
+
+    <!-- Victory Overlay -->
+    <div class="overlay hidden" id="victoryOverlay">
+      <div class="card victory-card">
+        <div class="eyebrow victory-eyebrow">THUISWERELD VEROVERD</div>
+        <h2 class="victory-title">CONQUEST</h2>
+        <div class="new-record" id="victoryRecordBadge">NIEUWE HIGH SCORE!</div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="label">Score</div>
+            <div class="val" id="victoryScore">0</div>
+          </div>
+          <div class="stat-card combo-stat">
+            <div class="label">Max Combo</div>
+            <div class="val" id="victoryCombo">x1.0</div>
+          </div>
+          <div class="stat-card wave-stat">
+            <div class="label">Tijd</div>
+            <div class="val" id="victoryTime">0:00</div>
+          </div>
+          <div class="stat-card hs-stat">
+            <div class="label">High Score</div>
+            <div class="val" id="victoryHighScore">0</div>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button class="play-btn endless-btn" id="endlessBtn">ENDLESS OVERDRIVE (+1 HULL)</button>
+          <button class="secondary-btn" id="victoryReplayBtn">NIEUWE CAMPAGNE</button>
+        </div>
+        <div class="hint">Ga door voor de ultieme highscore of begin opnieuw</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
